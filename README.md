@@ -34,6 +34,7 @@ idempotent, so it's safe to re-run. Order matters: bootstrap, then stow
 | `tmux`    | tmux + TPM (`.tmux.conf`) |
 | `nvim`    | Neovim (`.config/nvim/init.lua`) |
 | `herdr`   | herdr agent workspace manager (`.config/herdr/config.toml`) |
+| `claude`  | Claude Code hooks (`.claude/hooks/`), registered in `~/.claude/settings.json` |
 
 ## Adding a new config
 
@@ -41,3 +42,20 @@ idempotent, so it's safe to re-run. Order matters: bootstrap, then stow
    (e.g. `nvim/.config/nvim/init.lua` for `~/.config/nvim/init.lua`).
 2. Move the real file in and run `./install.sh <package>` to symlink it back.
 3. Commit.
+
+## Claude Code hooks
+
+`claude/.claude/hooks/comment-audit.py` stops the first `git commit` of a staged change and asks
+Claude to audit the comments in it. The same staged tree then commits. Register it in
+`~/.claude/settings.json` (not stowed, it holds other settings):
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": "~/.claude/hooks/comment-audit.py" }] }
+    ]
+  }
+}
+```
